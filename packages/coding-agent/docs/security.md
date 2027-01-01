@@ -38,6 +38,7 @@ Pi requires a project-trust decision when it finds any of these resources from t
 
 - `.pi/settings.json`
 - `.pi/mcp.json`
+- `.pi/poise.json`
 - `.pi/extensions`, `.pi/skills`, `.pi/prompts`, or `.pi/themes`
 - `.pi/SYSTEM.md` or `.pi/APPEND_SYSTEM.md`
 - project `.agents/skills` in the current directory or an ancestor directory
@@ -48,6 +49,7 @@ Granting project trust allows Pi to load:
 
 - project settings
 - project MCP servers from `.pi/mcp.json`
+- the project's [poise](poise.md) checks and command guards from `.pi/poise.json`
 - extensions, skills, prompt templates, themes, and system-prompt files under `.pi`
 - missing packages configured through project settings
 - project-local and project-package extensions

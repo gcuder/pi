@@ -30,6 +30,8 @@ type TrustFile = Record<string, boolean | null | undefined>;
 const TRUST_REQUIRING_PROJECT_CONFIG_RESOURCES = [
 	"settings.json",
 	"mcp.json",
+	// Names the commands poise runs after an edit (extensions/poise/config.ts).
+	"poise.json",
 	"extensions",
 	"skills",
 	"prompts",

@@ -480,6 +480,11 @@ export function getExamplesPath(): string {
 	return resolve(join(getPackageDir(), "examples"));
 }
 
+/** Get path to the poise generator kit (SKILL.md, templates, scaffold script) shipped with the package */
+export function getPoiseKitPath(): string {
+	return resolve(join(getPackageDir(), "poise"));
+}
+
 /** Get path to CHANGELOG.md */
 export function getChangelogPath(): string {
 	return resolve(join(getPackageDir(), "CHANGELOG.md"));

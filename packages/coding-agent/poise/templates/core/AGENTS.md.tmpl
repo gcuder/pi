@@ -1,0 +1,99 @@
+# {{REPO_NAME}}
+
+{{REPO_ONE_LINE_DESCRIPTION}}
+
+---
+
+## Read before you act
+
+Before editing, read the `docs/` file for the area you're touching (see **Start
+here**; `docs/index.md` lists every doc with a one-line description). For multi-step work (more than two files / modules), create an execution
+plan in `docs/exec-plans/active/` **before** editing and work from it. Your
+agent surfaces the active plan and these rules every session; the plan gate
+(on by default) enforces it.
+
+---
+
+## Start here
+
+| Question                           | Read                                          |
+|------------------------------------|-----------------------------------------------|
+| What docs exist?                   | [docs/index.md](docs/index.md)                |
+| How is this repo structured?       | [docs/architecture.md](docs/architecture.md)  |
+| How do I run / test / deploy?      | [docs/workflows.md](docs/workflows.md)        |
+| What are the coding conventions?   | [docs/conventions.md](docs/conventions.md)    |
+| What is currently being worked on? | [docs/exec-plans/active/](docs/exec-plans/active/) |
+| What features are defined?         | [docs/product-specs/](docs/product-specs/)    |
+| Why was X decided?                 | [docs/decisions/](docs/decisions/)            |
+| Where are external docs / runbooks?| [docs/references/](docs/references/)          |
+| What is broken / incomplete?       | [docs/quality.md](docs/quality.md)            |
+
+---
+
+## Layer model (enforced mechanically)
+
+Dependencies must flow strictly forward. No skipping, no reversals.
+
+```
+{{LAYER_MODEL_ARROW_DIAGRAM}}
+```
+
+Cross-cutting (any layer may import): `{{CROSS_CUTTING_LIST}}`
+
+Violations are caught by `{{CHECK_ARCH_CMD}}` and the post-write hook.
+**Error messages include remediation instructions — read and follow them.**
+
+---
+
+## Non-negotiable rules
+
+{{NON_NEGOTIABLE_RULES}}
+<!-- One bullet per RESTRICTED_PACKAGE and FORBIDDEN_PACKAGE. Examples:
+- No {{RESTRICTED_PACKAGE}} imports outside `{{ALLOWED_LAYER}}/`
+- No {{FORBIDDEN_PACKAGE}} anywhere in this repo — use {{ALTERNATIVE}} instead
+-->
+
+### Style invariants (enforced by `{{CHECK_STYLE_CMD}}`)
+
+{{STYLE_INVARIANTS_RULES}}
+<!-- One bullet per enabled invariant. Examples:
+- Files must stay under {{MAX_FILE_LINES}} lines — split along clear seams
+- No bare `print()` / `console.log` — use {{LOGGER_HINT}}
+- {{NAMING_RULE_SUMMARY}} (see docs/conventions.md#naming)
+- {{COMPONENT_RULE_SUMMARY}} (see docs/conventions.md#components)
+-->
+
+---
+
+## Commands
+
+```bash
+{{EXISTING_COMMANDS}}
+{{CHECK_ARCH_CMD}}    # boundary linter — violations include remediation instructions
+{{CHECK_STYLE_CMD}}   # golden-principle linter (size, logging, naming, components)
+{{GC_CMD}}            # garbage collection: scan docs/code for drift
+{{PLAN_CMD}}          # create a new execution plan
+```
+
+---
+
+## Plans
+
+Multi-step work (more than two files / modules) gets an execution plan in
+`docs/exec-plans/active/` **before editing — do not start editing until the plan
+exists.** Simple tasks (single file, one session): work directly. The plan gate
+enforces this at edit time in the agent and at commit time
+(`scripts/require_plan.py --staged`); disable with `POISE_GATE=0`.
+
+Create a plan with your agent's plan command ({{AGENT_PLAN_HINT}}) or
+`{{PLAN_CMD}}`, from `docs/exec-plans/template.md`. When every step in a plan
+is marked `- [x]`, the pre-commit hook moves it to
+`docs/exec-plans/completed/` in that commit, with its log entry and index
+line, so tick the last box before you commit. If you tick it after the last
+commit, your agent asks you to commit it.
+
+`docs/` is an OKF knowledge bundle: each doc starts with YAML frontmatter
+(`type`, `title`, `description`, `tags`, `generated`). Pick tags per doc from its
+content, reusing tags already in docs/. Keep it accurate; `make check-docs`.
+
+Completed plans: [docs/exec-plans/completed/](docs/exec-plans/completed/)

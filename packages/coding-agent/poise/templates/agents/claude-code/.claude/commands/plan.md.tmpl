@@ -1,0 +1,39 @@
+# Create Execution Plan — {{REPO_NAME}}
+
+> **Optional.** If you use Claude Code's plan mode, the `ExitPlanMode` hook
+> creates the active plan file automatically — no need to run this command.
+> Use this command only when working without plan mode (e.g. headless runs
+> or other agents).
+
+Create a new execution plan. Plans are first-class repo artifacts — checked
+in, versioned, updated as work progresses. They survive across agent sessions.
+
+**Create a plan when:** task spans multiple sessions, touches more than two
+modules, requires an architectural decision, or introduces a new dependency.
+**Work directly when:** bug fix, single-file change, documentation update.
+
+## Steps
+
+1. Read the task from the user's message.
+2. Read `docs/architecture.md` — which layers are affected?
+3. Read `docs/quality.md` — is there relevant existing debt?
+4. Read `docs/decisions/` for any ADR that touches this area.
+5. Copy `docs/exec-plans/template.md` to `docs/exec-plans/active/<slug>.md`
+   and fill every section: Summary, Context, Scope, Approach, Decisions,
+   Open questions, Changes, Steps, Risks, Verification, Decision log.
+   Set the frontmatter `generated` to
+   `{by: claude-code/plan-command, at: <UTC timestamp, e.g. 2026-01-31T14:05:00Z>}`.
+
+   Decide before you code. Each row in Decisions names the option you turned
+   down. Answer every open question, or mark it `assumed: …`; the Open
+   questions section must be empty of unresolved items before you ask for
+   approval. Each `- [ ]` step is one short line with indented `files:` and
+   `done when:` sub-bullets.
+
+   Choose `tags` from what this plan touches (modules, domain, technologies).
+   Reuse tags already used in `docs/` for the same thing.
+
+6. Summarise the approach in one paragraph.
+   Ask the user to confirm before starting implementation. Once they confirm,
+   add `verified: [{by: "human:<their git user.email>", at: <UTC timestamp>}]`
+   to the frontmatter.

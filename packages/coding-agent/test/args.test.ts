@@ -290,6 +290,16 @@ describe("parseArgs", () => {
 		});
 	});
 
+	describe("--no-poise flag", () => {
+		test("parses --no-poise and keeps it for a resumed session", () => {
+			const result = parseArgs(["--no-poise", "fix the bug"]);
+			expect(result.noPoise).toBe(true);
+			expect(result.resumeFlags).toEqual(["--no-poise"]);
+			expect(result.messages).toEqual(["fix the bug"]);
+			expect(result.unknownFlags.size).toBe(0);
+		});
+	});
+
 	describe("--skill flag", () => {
 		test("parses single --skill", () => {
 			const result = parseArgs(["--skill", "./skill-dir"]);

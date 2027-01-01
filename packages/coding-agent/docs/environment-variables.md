@@ -8,6 +8,21 @@ Pi uses environment variables in three ways:
 
 Provider API-key variables are documented separately in [Providers](providers.md#use-an-api-key-from-the-environment).
 
+## Poise
+
+These variables turn [poise support](poise.md) off for one Pi process. A feature is off when its variable is `0`. A repository's own poise scripts read `POISE_GATE`, `POISE_BRIEF`, `POISE_NUDGE_PLAN` and `POISE_NUDGE_DOCS` too, so one variable covers Pi and the git hooks.
+
+| Variable | Turns off |
+|----------|-----------|
+| `POISE` | Poise support as a whole |
+| `POISE_BRIEF` | The `poise` section of the system prompt |
+| `POISE_GATE` | The plan gate |
+| `POISE_NUDGE_PLAN` | The plan reminder for multi-step prompts |
+| `POISE_NUDGE_DOCS` | The end-of-run docs reminder |
+| `POISE_CHECKS` | The post-write checks |
+| `POISE_GUARDS` | The command guards |
+| `POISE_AUTO_INIT` | The automatic setup step in a repository without a harness |
+
 ## Process Marker
 
 The CLI and RPC entry points set two process markers:

@@ -201,6 +201,8 @@ See [Configuration](configuration.md) for conventional directories and project t
   Disables discovered, configured, and built-in extensions. Explicit `-e` paths still load, so `pi -ne -e builtin:mcp` keeps only the built-in MCP support.
 - `--no-mcp`<br>
   Disables the built-in MCP support for this run: no servers connect, and there are no MCP tools or `/mcp`. It does not affect an extension that replaces the built-in MCP support.
+- `--no-poise`<br>
+  Disables the built-in [poise support](poise.md) for this run: no plan section, plan gate, checks, guards, setup step or `/poise`.
 - `--skill <path>`<br>
   Loads a skill file or directory and is repeatable.
 - `-ns`, `--no-skills`<br>
