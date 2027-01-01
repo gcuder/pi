@@ -4,7 +4,8 @@
  *
  * Setup and upgrade follow the generator kit shipped with pi: `SKILL.md` is the protocol,
  * `templates/` its sources and `scaffold.py` the script that copies the files needing no judgment.
- * The kit is a copy of the `poise/` directory of https://github.com/gcuder/poise.
+ * The kit is pi's edition of the poise generator, kept in this package (its `SOURCE` file says where
+ * it came from).
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";

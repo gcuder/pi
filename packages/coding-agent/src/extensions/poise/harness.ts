@@ -63,7 +63,7 @@ export function locateHarnessFile(roots: HarnessRoot[], path: string, cwd: strin
 }
 
 /**
- * Whether the project still loads an adapter that an earlier poise generated into
+ * Whether the project loads the adapter the standalone poise skill generates into
  * `.pi/extensions/harness.ts`. It runs the same hooks through the repository's scripts, so the
  * built-in support stands down instead of enforcing everything twice.
  */

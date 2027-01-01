@@ -305,7 +305,7 @@ describe("poise harness lookup", () => {
 		expect(locateHarnessFile(findHarnessRoots(dir), "link/new/file.py", dir)).toBeUndefined();
 	});
 
-	it("recognizes the adapter an earlier poise generated", () => {
+	it("recognizes the adapter the standalone poise skill generates", () => {
 		const dir = tree({ ".pi/extensions/harness.ts": "/** Native Pi hooks. */\n// POISE_GATE" });
 		expect(hasGeneratedAdapter(dir)).toBe(true);
 		expect(hasGeneratedAdapter(tree({ ".pi/extensions/harness.ts": "export default () => {}" }))).toBe(false);

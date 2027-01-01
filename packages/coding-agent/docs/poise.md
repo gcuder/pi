@@ -55,7 +55,7 @@ A step is a top-level `- [ ]` or `- [x]` line of a plan, outside code blocks and
 | `/poise sync [focus]` | Has the agent audit the docs for drift, read-only |
 | `/poise off`, `/poise on` | Turns poise off or back on for the current session |
 
-Setup and upgrade follow the generator kit shipped with Pi in the `poise` directory of the package: `SKILL.md` is the protocol, `scaffold.py` copies the files that are the same in every harness, and `templates/` holds the rest. The kit needs Python 3.10 or newer in the repository.
+Setup and upgrade follow the generator kit shipped with Pi in the `poise` directory of the package: `SKILL.md` is the protocol, `scaffold.py` copies the files that are the same in every harness, and `templates/` holds the rest. It is Pi's own edition of the poise generator: for Pi it writes `.pi/poise.json` and no extension. The kit needs Python 3.10 or newer in the repository.
 
 ## Configure checks and guards
 
@@ -131,7 +131,7 @@ The setup step starts only in interactive mode, in a new session, at the top of 
 
 ## Projects with a generated adapter
 
-Repositories harnessed for Pi by poise 1.1.0 or earlier carry a generated extension, `.pi/extensions/harness.ts`, which runs the same hooks through the repository's scripts. While a trusted project loads it, the built-in support stands down there, so nothing is enforced twice. `/poise upgrade` ports its checks and patterns to `.pi/poise.json` and removes it.
+Repositories harnessed for Pi with the standalone poise skill carry a generated extension, `.pi/extensions/harness.ts`, which runs the same hooks through the repository's scripts. While a trusted project loads it, the built-in support stands down there, so nothing is enforced twice. `/poise upgrade` ports its checks and patterns to `.pi/poise.json` and removes it.
 
 ## Limits
 

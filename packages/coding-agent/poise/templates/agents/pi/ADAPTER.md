@@ -26,8 +26,9 @@ Pi itself.
 - The repository's formatter and linter executables on PATH, and Python 3.10+
   for the harness scripts the checks and git hooks call.
 
-A Pi without built-in poise support ignores the file. For such a Pi, generate
-the adapter of poise 1.1.0, which is a `.pi/extensions/harness.ts`.
+A Pi without built-in poise support ignores the file. For such a Pi, use the
+standalone poise skill (https://github.com/gcuder/poise), which generates a
+`.pi/extensions/harness.ts` instead.
 
 ## Entry file
 
@@ -113,7 +114,7 @@ Other keys, all optional: `plan` (`gate`, `threshold`, `nudge`), `docs`
 
 ## Upgrading from the generated adapter
 
-Repositories harnessed for Pi by poise 1.1.0 or earlier have
+Repositories harnessed for Pi with the standalone poise skill have
 `.pi/extensions/harness.ts` and `.pi/prompts/{plan,sync-docs}.md`. While that
 extension is loaded, Pi's built-in support stands down, so nothing runs twice.
 To move over (Phase U does this):

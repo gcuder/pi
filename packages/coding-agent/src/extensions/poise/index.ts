@@ -23,7 +23,7 @@
  * Built-in in `pi config` for good, `/poise off` for the session, and single features in
  * `poise.json` or with the `POISE_*` variables (config.ts).
  *
- * A project that still loads the adapter an earlier poise generated (`.pi/extensions/harness.ts`)
+ * A project that loads the adapter the standalone poise skill generates (`.pi/extensions/harness.ts`)
  * keeps using it: this extension stands down there and `/poise upgrade` moves the project over.
  */
 

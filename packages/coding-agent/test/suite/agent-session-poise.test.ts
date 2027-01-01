@@ -284,7 +284,7 @@ describe("built-in poise support", () => {
 			expect(getMessageText(results[5])).toContain("frontend/docs/exec-plans/active/<slug>.md");
 		});
 
-		it("leaves a project to the adapter an earlier poise generated", async () => {
+		it("leaves a project to the adapter the standalone poise skill generates", async () => {
 			const { harness, notifications } = await start({
 				files: { "docs/exec-plans/active/": "", ".pi/extensions/harness.ts": "// POISE hooks" },
 			});

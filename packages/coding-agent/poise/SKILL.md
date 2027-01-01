@@ -1,6 +1,6 @@
 ---
 name: harness-generator
-version: "1.2.0"
+version: "1.1.0+pi.1"
 description: >
   Generate a complete agent harness for any repository. Produces AGENTS.md,
   a boundary linter with remediation messages, structural tests, an OKF
