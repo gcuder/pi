@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""
+Deterministic doc-gardening sweep for {{REPO_NAME}}.
+
+Read-only. Exits 0 always — this is a *report*, not a gate. The judgment
+parts of doc gardening live in the `/sync-docs` agent command; this script
+covers what can be checked without taste.
+
+Triggers covered:
+  - exec-plans where every step is ticked → they wait for the commit that
+    moves them to completed/ (steps are counted by _plans.py, as everywhere)
+  - exec-plans untouched for STALE_PLAN_DAYS → flag (by `generated.at`, or the
+    file time when the plan has none)
+  - OKF concepts past their `stale_after` → flag
+  - OKF conformance (frontmatter, `type`, index.md drift) → flag
+  - broken intra-doc markdown links → flag (advisory: OKF tolerates them,
+    they may point at knowledge not yet written)
+
+Usage:
+    python scripts/gc_static.py                # write report to stdout
+    python scripts/gc_static.py --fail-on-any  # exit 1 if anything flagged
+"""
+
+import re
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import unquote
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+import _plans  # noqa: E402
+import check_okf  # noqa: E402
+
+STALE_PLAN_DAYS: int = 30
+
+DOCS = REPO_ROOT / "docs"
+PLANS_ACTIVE = DOCS / "exec-plans" / "active"
+
+MD_LINK = re.compile(r"\[[^\]]*\]\(([^)#]+)\)")
+# `mailto:`, `https:`, `vscode:` … point outside the bundle.
+URI_SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
+# Code is not prose: `x[i](y)` in a sample must not read as a link.
+FENCED_CODE = re.compile(r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[`~]*[ \t]*$", re.MULTILINE | re.DOTALL)
+INLINE_CODE = re.compile(r"(`+)[^`\n].*?\1")
+
+
+def _active_plans() -> list[Path]:
+    return sorted(p for p in PLANS_ACTIVE.glob("*.md") if p.name not in check_okf._okf.RESERVED) \
+        if PLANS_ACTIVE.exists() else []
+
+
+def _age_days(path: Path) -> int:
+    """Days since the plan was last stamped. A fresh clone gives every file
+    today's time, so the frontmatter date is read first."""
+    meta, _ = check_okf._okf.read(path)
+    generated = (meta or {}).get("generated")
+    stamped = check_okf._okf.parse_time(generated.get("at")) if isinstance(generated, dict) else None
+    then = stamped.timestamp() if stamped else path.stat().st_mtime
+    return int((time.time() - then) / 86400)
+
+
+def check_fully_ticked_plans() -> list[str]:
+    findings: list[str] = []
+    for plan in _active_plans():
+        info = _plans.parse_plan(plan)
+        if info["checked"] and not info["unchecked"]:
+            findings.append(
+                f"PLAN_COMPLETE: {plan.relative_to(REPO_ROOT)} — "
+                f"every step ticked; commit it so the pre-commit hook moves it to completed/"
+            )
+    return findings
+
+
+def check_stale_plans() -> list[str]:
+    findings: list[str] = []
+    for plan in _active_plans():
+        age = _age_days(plan)
+        if age > STALE_PLAN_DAYS:
+            findings.append(
+                f"PLAN_STALE: {plan.relative_to(REPO_ROOT)} — "
+                f"last stamped {age} days ago (>{STALE_PLAN_DAYS}d)"
+            )
+    return findings
+
+
+def check_broken_links() -> list[str]:
+    if not DOCS.exists():
+        return []
+    findings: list[str] = []
+    for md in check_okf._okf.iter_markdown(DOCS):
+        text = check_okf._okf.read_text(md)
+        text = INLINE_CODE.sub("", FENCED_CODE.sub("", text))
+        for match in MD_LINK.finditer(text):
+            # `(path "title")` and `(<path with spaces>)` are links too; `%20` is a space.
+            target = match.group(1).strip().split(' "', 1)[0].strip().strip("<>")
+            if not target or URI_SCHEME.match(target):
+                continue
+            target = unquote(target)
+            # OKF bundle-absolute links (`/architecture.md`) resolve from docs/.
+            base = DOCS if target.startswith("/") else md.parent
+            resolved = (base / target.lstrip("/")).resolve()
+            if not resolved.exists():
+                findings.append(
+                    f"BROKEN_LINK: {md.relative_to(REPO_ROOT)} → {target}"
+                )
+    return findings
+
+
+def all_sections() -> list[tuple[str, list[str]]]:
+    """Every check, as (section title, findings). Also read by session_brief.py."""
+    return [
+        ("Completed plans (waiting for a commit)", check_fully_ticked_plans()),
+        ("Stale plans",                          check_stale_plans()),
+        ("Stale knowledge (stale_after)",        check_okf.stale_findings(DOCS)),
+        ("OKF conformance",                      check_okf.conformance_findings(DOCS)
+                                                 + check_okf.index_findings(DOCS)),
+        ("Broken doc links (advisory)",          check_broken_links()),
+    ]
+
+
+def main() -> int:
+    fail_on_any = "--fail-on-any" in sys.argv
+
+    sections = all_sections()
+
+    total = sum(len(findings) for _, findings in sections)
+    timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+    print(f"# gc_static report — {timestamp}\n")
+    for title, findings in sections:
+        print(f"## {title}")
+        if findings:
+            for f in findings:
+                print(f"- {f}")
+        else:
+            print("- (none)")
+        print()
+
+    print(f"Total findings: {total}")
+    print(
+        "\nThis is the deterministic sweep. Run `/sync-docs` in your agent "
+        "for the judgment-required passes (convention drift, architecture "
+        "vs. code, recurring failure patterns)."
+    )
+
+    return 1 if (fail_on_any and total > 0) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

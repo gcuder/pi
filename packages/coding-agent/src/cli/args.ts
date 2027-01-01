@@ -36,6 +36,7 @@ export interface Args {
 	extensions?: string[];
 	noExtensions?: boolean;
 	noMcp?: boolean;
+	noPoise?: boolean;
 	print?: boolean;
 	export?: string;
 	noSkills?: boolean;
@@ -92,6 +93,7 @@ const RESUME_FLAGS = new Set([
 	"--no-extensions",
 	"-ne",
 	"--no-mcp",
+	"--no-poise",
 	"--skill",
 	"--no-skills",
 	"-ns",
@@ -234,6 +236,8 @@ export function parseArgs(args: string[]): Args {
 			result.noExtensions = true;
 		} else if (arg === "--no-mcp") {
 			result.noMcp = true;
+		} else if (arg === "--no-poise") {
+			result.noPoise = true;
 		} else if (arg === "--skill" && i + 1 < args.length) {
 			result.skills = result.skills ?? [];
 			result.skills.push(args[++i]);
@@ -377,6 +381,7 @@ ${chalk.bold("Options:")}
   --extension, -e <path>         Load an extension file or builtin:<name> (can be used multiple times)
   --no-extensions, -ne           Disable extension discovery and built-in extensions (explicit -e paths still work)
   --no-mcp                       Disable built-in MCP support: no servers connect and no MCP tools
+  --no-poise                     Disable built-in poise support: no plan gate, checks, guards or setup step
   --skill <path>                 Load a skill file or directory (can be used multiple times)
   --no-skills, -ns               Disable skills discovery and loading
   --prompt-template <path>       Load a prompt template file or directory (can be used multiple times)

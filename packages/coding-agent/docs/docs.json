@@ -99,6 +99,10 @@
             {
               "title": "Connect MCP Servers",
               "path": "mcp.md"
+            },
+            {
+              "title": "Work in a Poise Harness",
+              "path": "poise.md"
             }
           ]
         },

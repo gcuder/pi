@@ -1,0 +1,8 @@
+Pi's edition of the poise harness generator.
+
+Derived from the poise/ directory of https://github.com/gcuder/poise at commit
+16ce71f (poise 1.1.0) and maintained in this repository since. It differs from
+that repository: the Pi adapter is .pi/poise.json for Pi's built-in support
+instead of a generated extension, scaffold.py copies the files that need no
+judgment, and the harness scripts carry fixes. Do not overwrite it with a copy
+of that directory. Its tests are in packages/coding-agent/test/poise-kit/.

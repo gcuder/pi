@@ -1,0 +1,70 @@
+# Sync Docs (Garbage Collection) — {{REPO_NAME}}
+
+Read-only analysis pass. No code changes. Produce a drift report and stop.
+
+## Steps
+
+0. **Deterministic baseline.** Run `python scripts/gc_static.py` first.
+   It covers fully-ticked plans, stale plans, concepts past `stale_after`, OKF
+   conformance (frontmatter, `type`, index.md drift), and broken
+   intra-doc links — anything mechanically checkable. Treat its output
+   as the baseline; the steps below add the judgment-required passes
+   that need taste.
+
+1. Read `docs/architecture.md` — the declared module structure.
+
+2. Scan actual top-level directories. List any that are:
+   - Present in code but not in architecture doc
+   - In architecture doc but no longer exist in code
+
+3. Spot-check recently modified files against `docs/conventions.md`:
+   - Are layer boundaries respected?
+   - Are restricted packages only used in their allowed layers?
+   (Layer model: `{{LAYER_MODEL_INLINE}}`)
+
+4. Review `docs/quality.md`:
+   - Are "Recently fixed" items actually fixed?
+   - Are there recurring failure patterns not yet documented?
+
+5. Check `docs/exec-plans/active/`:
+   - Do any active plans look complete based on the code?
+   - Should they be moved to `completed/`?
+
+6. Check `docs/decisions/`:
+   - Do ADRs reference modules/files that still exist with those names?
+
+7. Knowledge freshness (docs/ is an OKF bundle — see `docs/index.md`):
+   - Does each file's frontmatter `description` still match its content?
+   - Do its `tags` still match its content, and is the same thing tagged
+     the same way across docs?
+   - Which concepts are unverified (no `verified` entry) yet relied on?
+   - Which files changed meaningfully without a newer `generated.at`?
+
+## Output
+
+```
+## Drift Report — [date]
+
+### Modules not in architecture doc
+- [list or "none"]
+
+### Convention violations spotted
+- [file:line — description, or "none"]
+
+### quality.md items that are stale
+- [list or "none"]
+
+### Plans that appear complete
+- [list or "none"]
+
+### Broken ADR references
+- [list or "none"]
+
+### Knowledge freshness
+- [file — stale / unverified / description drift, or "none"]
+
+### Recommended actions (prioritised)
+1. ...
+```
+
+Produce the report. Do not fix anything.

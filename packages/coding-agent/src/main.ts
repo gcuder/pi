@@ -862,7 +862,7 @@ export async function main(cliArgs: string[], options?: MainOptions) {
 				additionalPromptTemplatePaths: resolvedPromptTemplatePaths,
 				additionalThemePaths: resolvedThemePaths,
 				noExtensions: parsed.noExtensions,
-				disabledBuiltinExtensions: parsed.noMcp ? ["mcp"] : undefined,
+				disabledBuiltinExtensions: [...(parsed.noMcp ? ["mcp"] : []), ...(parsed.noPoise ? ["poise"] : [])],
 				noSkills: parsed.noSkills,
 				noPromptTemplates: parsed.noPromptTemplates,
 				noThemes: parsed.noThemes,
